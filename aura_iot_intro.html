@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura IoT – Intro</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Rajdhani',sans-serif}
+
+/* ─── Canvas background ─── */
+#bg{position:fixed;inset:0;z-index:0}
+
+/* ─── HUD scanlines ─── */
+.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,200,.015) 2px,rgba(0,255,200,.015) 4px)}
+
+/* ─── Vignette ─── */
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85) 100%)}
+
+/* ─── Main stage ─── */
+#stage{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* ─── Logo ring ─── */
+.ring-wrap{position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.4);transition:opacity .8s,transform .8s cubic-bezier(.175,.885,.32,1.275)}
+.ring-wrap.show{opacity:1;transform:scale(1)}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;animation:none}
+.ring1{border-color:rgba(0,255,180,.7);animation:spin1 4s linear infinite;box-shadow:0 0 20px rgba(0,255,180,.3)}
+.ring2{inset:14px;border-color:rgba(0,200,255,.5);border-style:dashed;animation:spin2 6s linear infinite}
+.ring3{inset:26px;border-color:rgba(100,255,220,.3);animation:spin1 3s linear infinite reverse}
+@keyframes spin1{to{transform:rotate(360deg)}}
+@keyframes spin2{to{transform:rotate(-360deg)}}
+
+/* ─── Logo icon ─── */
+.logo-icon{width:100px;height:100px;position:relative;z-index:2}
+.hex{width:100%;height:100%;clip-path:polygon(50% 0%,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(135deg,#00ffc8,#0090ff);display:flex;align-items:center;justify-content:center;animation:hexPulse 2s ease-in-out infinite}
+@keyframes hexPulse{0%,100%{filter:brightness(1) drop-shadow(0 0 12px #00ffc8)}50%{filter:brightness(1.3) drop-shadow(0 0 28px #00ffc8)}}
+.hex svg{width:56px;height:56px}
+
+/* ─── Brand text ─── */
+.brand{text-align:center;margin-top:24px;opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}
+.brand.show{opacity:1;transform:translateY(0)}
+.brand-name{font-family:'Orbitron',monospace;font-size:clamp(36px,7vw,72px);font-weight:900;
+  background:linear-gradient(90deg,#00ffc8,#0090ff,#00ffc8);background-size:200%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer 3s linear infinite;letter-spacing:.08em}
+@keyframes shimmer{to{background-position:200%}}
+.brand-sub{font-family:'Share Tech Mono',monospace;font-size:clamp(12px,2vw,16px);
+  color:rgba(0,255,200,.6);letter-spacing:.4em;margin-top:6px;text-transform:uppercase}
+
+/* ─── Tag line ─── */
+.tagline{font-family:'Rajdhani',sans-serif;font-size:clamp(14px,2.5vw,22px);
+  color:rgba(255,255,255,.75);letter-spacing:.12em;margin-top:14px;opacity:0;
+  transform:translateY(10px);transition:opacity .8s,transform .8s}
+.tagline.show{opacity:1;transform:translateY(0)}
+.tagline span{color:#00ffc8}
+
+/* ─── Divider ─── */
+.divider{width:0;height:1px;background:linear-gradient(90deg,transparent,#00ffc8,#0090ff,transparent);
+  margin:28px auto;transition:width 1s ease}
+.divider.show{width:min(500px,80vw)}
+
+/* ─── Sections ─── */
+.section{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s;text-align:center}
+.section.show{opacity:1;transform:translateY(0)}
+
+/* ─── About blurb ─── */
+.about{font-size:clamp(13px,2vw,18px);color:rgba(255,255,255,.7);max-width:600px;
+  line-height:1.65;padding:0 20px}
+.about strong{color:#00ffc8}
+
+/* ─── G1 Product card ─── */
+.g1-card{background:rgba(0,255,200,.05);border:1px solid rgba(0,255,200,.2);
+  border-radius:16px;padding:28px 36px;margin-top:8px;max-width:640px;width:90vw;
+  backdrop-filter:blur(10px);position:relative;overflow:hidden}
+.g1-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,200,.06) 0%,transparent 60%);pointer-events:none}
+.g1-badge{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.3em;
+  color:#00ffc8;background:rgba(0,255,200,.12);border:1px solid rgba(0,255,200,.3);
+  padding:4px 14px;border-radius:4px;display:inline-block;margin-bottom:14px}
+.g1-title{font-family:'Orbitron',monospace;font-size:clamp(24px,4vw,40px);font-weight:900;
+  color:#fff;letter-spacing:.06em}
+.g1-title span{color:#00ffc8}
+.g1-desc{font-size:clamp(13px,1.8vw,16px);color:rgba(255,255,255,.65);margin:10px 0 20px;line-height:1.6}
+.g1-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-top:4px}
+.feat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:8px;padding:12px 10px;text-align:center;transition:border-color .3s}
+.feat:hover{border-color:rgba(0,255,200,.4)}
+.feat-icon{font-size:22px;margin-bottom:6px}
+.feat-name{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.15em;color:#00ffc8}
+.feat-val{font-size:12px;color:rgba(255,255,255,.5);margin-top:2px}
+
+/* ─── Stats row ─── */
+.stats{display:flex;gap:clamp(20px,5vw,60px);margin-top:4px;justify-content:center;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-n{font-family:'Orbitron',monospace;font-size:clamp(28px,4vw,44px);font-weight:700;
+  color:#00ffc8;line-height:1}
+.stat-l{font-size:12px;color:rgba(255,255,255,.45);letter-spacing:.2em;margin-top:4px;text-transform:uppercase}
+
+/* ─── CTA ─── */
+.cta-wrap{margin-top:32px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.cta-btn{font-family:'Orbitron',monospace;font-size:clamp(12px,1.8vw,15px);font-weight:700;
+  letter-spacing:.18em;padding:14px 40px;border:none;border-radius:50px;cursor:pointer;
+  background:linear-gradient(90deg,#00ffc8,#0090ff);color:#000;text-decoration:none;
+  display:inline-flex;align-items:center;gap:10px;
+  box-shadow:0 0 40px rgba(0,255,200,.4),0 0 80px rgba(0,255,200,.15);
+  transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.cta-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  transform:translateX(-100%);transition:transform .4s}
+.cta-btn:hover{transform:scale(1.05);box-shadow:0 0 60px rgba(0,255,200,.6)}
+.cta-btn:hover::after{transform:translateX(100%)}
+.cta-hint{font-size:12px;color:rgba(255,255,255,.3);letter-spacing:.2em}
+
+/* ─── Progress bar ─── */
+.progress-bar{position:fixed;bottom:0;left:0;height:3px;background:linear-gradient(90deg,#00ffc8,#0090ff);
+  width:0%;z-index:100;transition:width .1s linear;box-shadow:0 0 10px #00ffc8}
+
+/* ─── Skip btn ─── */
+.skip{position:fixed;bottom:20px;right:20px;z-index:200;font-family:'Share Tech Mono',monospace;
+  font-size:12px;color:rgba(255,255,255,.3);cursor:pointer;letter-spacing:.15em;
+  padding:8px 16px;border:1px solid rgba(255,255,255,.1);border-radius:4px;
+  background:transparent;transition:color .2s,border-color .2s}
+.skip:hover{color:#00ffc8;border-color:rgba(0,255,200,.4)}
+
+/* ─── Timer badge ─── */
+.timer-badge{position:fixed;top:20px;right:20px;z-index:200;font-family:'Share Tech Mono',monospace;
+  font-size:13px;color:rgba(0,255,200,.5);letter-spacing:.1em}
+
+/* ─── Powered by ─── */
+.powered{position:fixed;bottom:16px;left:20px;z-index:200;font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:rgba(255,255,255,.2);letter-spacing:.15em}
+
+/* ─── Scenes ─── */
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;opacity:0;transition:opacity .6s;pointer-events:none;padding:20px}
+.scene.active{opacity:1;pointer-events:auto}
+
+/* ─── Glitch text ─── */
+@keyframes glitch{
+  0%,95%,100%{transform:translate(0)}
+  96%{transform:translate(-3px,1px)}
+  97%{transform:translate(3px,-1px)}
+  98%{transform:translate(-2px,2px)}
+  99%{transform:translate(2px,-2px)}
+}
+.glitch{animation:glitch 3s infinite}
+
+/* ─── Floating particles extra ─── */
+.node-dot{position:fixed;border-radius:50%;background:#00ffc8;pointer-events:none;opacity:0;
+  animation:floatDot linear infinite}
+@keyframes floatDot{
+  0%{opacity:0;transform:translateY(0) scale(0)}
+  10%{opacity:.6;transform:translateY(-20px) scale(1)}
+  90%{opacity:.3}
+  100%{opacity:0;transform:translateY(-200px) scale(.2)}
+}
+
+/* ─── Countdown ring ─── */
+.countdown-svg{position:fixed;top:12px;right:12px;z-index:201}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<!-- Timer & Skip -->
+<div class="timer-badge" id="timerBadge">00:15</div>
+<button class="skip" onclick="goToSite()">SKIP → ENTER SITE</button>
+<div class="powered">POWERED BY SGB GROUP × CLOUD BB</div>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ══════════ SCENE 1 — BOOT ══════════ -->
+<div class="scene active" id="s1" style="background:#000">
+  <div style="font-family:'Share Tech Mono',monospace;color:#00ffc8;font-size:clamp(12px,2vw,18px);letter-spacing:.2em;text-align:center">
+    <div id="bootLines" style="min-height:180px"></div>
+    <div style="margin-top:24px;opacity:.4;font-size:12px">AURA IoT SYSTEM v2.6.0 — SRI LANKA</div>
+  </div>
+</div>
+
+<!-- ══════════ SCENE 2 — LOGO REVEAL ══════════ -->
+<div class="scene" id="s2">
+  <div class="ring-wrap" id="ringWrap">
+    <div class="ring ring1"></div>
+    <div class="ring ring2"></div>
+    <div class="ring ring3"></div>
+    <div class="logo-icon">
+      <div class="hex">
+        <svg viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="28" r="10" stroke="#000" stroke-width="2.5"/>
+          <line x1="28" y1="4" x2="28" y2="18" stroke="#000" stroke-width="2"/>
+          <line x1="28" y1="38" x2="28" y2="52" stroke="#000" stroke-width="2"/>
+          <line x1="4" y1="28" x2="18" y2="28" stroke="#000" stroke-width="2"/>
+          <line x1="38" y1="28" x2="52" y2="28" stroke="#000" stroke-width="2"/>
+          <line x1="11" y1="11" x2="21" y2="21" stroke="#000" stroke-width="2"/>
+          <line x1="35" y1="35" x2="45" y2="45" stroke="#000" stroke-width="2"/>
+          <line x1="45" y1="11" x2="35" y2="21" stroke="#000" stroke-width="2"/>
+          <line x1="21" y1="35" x2="11" y2="45" stroke="#000" stroke-width="2"/>
+          <circle cx="28" cy="28" r="5" fill="#000"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="brand" id="brandText">
+    <div class="brand-name glitch">AURA IoT</div>
+    <div class="brand-sub">Intelligence of Things</div>
+  </div>
+  <div class="tagline" id="tagline">Sri Lanka's <span>#1 IoT & Robotics</span> Innovation Company</div>
+</div>
+
+<!-- ══════════ SCENE 3 — ABOUT ══════════ -->
+<div class="scene" id="s3">
+  <div class="section" id="aboutSec" style="max-width:680px">
+    <div style="font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.4em;color:rgba(0,255,200,.5);margin-bottom:16px">— WHO WE ARE —</div>
+    <div style="font-family:'Orbitron',monospace;font-size:clamp(20px,4vw,36px);font-weight:700;color:#fff;margin-bottom:16px">
+      Building the <span style="color:#00ffc8">Future</span><br>of Smart Technology
+    </div>
+    <p class="about">
+      <strong>Aura IoT</strong> is a revolutionary tech company under <strong>SGB Group</strong>,
+      delivering cutting-edge <strong>IoT, Robotics, Smart Home</strong> and <strong>Web Systems</strong>
+      to every corner of Sri Lanka. Backed by <strong>Cloud BB</strong> for enterprise-grade data security.
+    </p>
+    <div class="stats" id="statsRow" style="margin-top:32px">
+      <div class="stat"><div class="stat-n" id="n1">0</div><div class="stat-l">Projects</div></div>
+      <div class="stat"><div class="stat-n" id="n2">0</div><div class="stat-l">Support</div></div>
+      <div class="stat"><div class="stat-n" id="n3">0</div><div class="stat-l">Secure</div></div>
+      <div class="stat"><div class="stat-n" id="n4">0</div><div class="stat-l">Vision</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SCENE 4 — G1 PRODUCT ══════════ -->
+<div class="scene" id="s4">
+  <div class="section" id="g1Sec">
+    <div class="g1-card">
+      <div class="g1-badge">◈ FLAGSHIP PRODUCT · 2026</div>
+      <div class="g1-title">AURA <span>G1</span></div>
+      <p class="g1-desc">The world's most intelligent IoT Smart Hub — designed for the future of connected living. Voice-controlled, AI-powered, ultra-secure, and energy-efficient.</p>
+      <div class="g1-features">
+        <div class="feat"><div class="feat-icon">🎙️</div><div class="feat-name">VOICE</div><div class="feat-val">Natural Language</div></div>
+        <div class="feat"><div class="feat-icon">🧠</div><div class="feat-name">AI CORE</div><div class="feat-val">Edge Computing</div></div>
+        <div class="feat"><div class="feat-icon">🔒</div><div class="feat-name">SECURE</div><div class="feat-val">Military-grade</div></div>
+        <div class="feat"><div class="feat-icon">⚡</div><div class="feat-name">POWER</div><div class="feat-val">90% Efficient</div></div>
+        <div class="feat"><div class="feat-icon">📡</div><div class="feat-name">CONNECT</div><div class="feat-val">Wi-Fi + BT 5.3</div></div>
+        <div class="feat"><div class="feat-icon">🤖</div><div class="feat-name">ROBOTIC</div><div class="feat-val">Servo Control</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SCENE 5 — CTA ══════════ -->
+<div class="scene" id="s5">
+  <div class="section" id="ctaSec">
+    <div style="font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:.4em;color:rgba(0,255,200,.4);margin-bottom:20px">— AURA IoT · SRI LANKA —</div>
+    <div class="brand-name glitch" style="font-size:clamp(32px,8vw,80px);margin-bottom:8px">AURA IoT</div>
+    <div style="font-size:clamp(14px,2vw,20px);color:rgba(255,255,255,.5);letter-spacing:.25em;margin-bottom:36px">THE FUTURE IS NOW</div>
+    <div class="divider show" style="width:min(400px,80vw);margin:0 auto 36px"></div>
+    <div class="cta-wrap">
+      <a href="https://auraiot.github.io/1/" class="cta-btn" onclick="return goToSite()">
+        <span>ENTER AURA IoT</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <div class="cta-hint">auraiot.github.io/1</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CANVAS PARTICLE SYSTEM
+// ═══════════════════════════════════════════════════════
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], nodes = [], lines = [];
+
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;initParticles()}
+
+function initParticles(){
+  particles = [];
+  nodes = [];
+  const count = Math.min(Math.floor(W*H/6000),120);
+  for(let i=0;i<count;i++){
+    nodes.push({x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+      r:Math.random()*2+1,pulse:Math.random()*Math.PI*2});
+  }
+  for(let i=0;i<60;i++){
+    particles.push({x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,
+      life:Math.random(),maxLife:Math.random()*120+80,
+      size:Math.random()*1.5+.5,type:Math.random()>.7?'square':'dot'});
+  }
+}
+
+function drawFrame(t){
+  ctx.fillStyle='rgba(0,0,0,.18)';
+  ctx.fillRect(0,0,W,H);
+
+  // Draw node connections
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<130){
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x,nodes[i].y);
+        ctx.lineTo(nodes[j].x,nodes[j].y);
+        const alpha=(1-dist/130)*.15;
+        ctx.strokeStyle=`rgba(0,255,200,${alpha})`;
+        ctx.lineWidth=.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Draw nodes
+  nodes.forEach(n=>{
+    n.pulse+=.02;
+    n.x+=n.vx; n.y+=n.vy;
+    if(n.x<0||n.x>W)n.vx*=-1;
+    if(n.y<0||n.y>H)n.vy*=-1;
+    const glow=Math.sin(n.pulse)*.5+.5;
+    ctx.beginPath();
+    ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,255,200,${.3+glow*.4})`;
+    ctx.fill();
+  });
+
+  // Draw floating particles
+  particles.forEach(p=>{
+    p.life++;
+    if(p.life>p.maxLife){p.life=0;p.x=Math.random()*W;p.y=Math.random()*H}
+    p.x+=p.vx; p.y+=p.vy;
+    const a=Math.sin(p.life/p.maxLife*Math.PI)*.6;
+    if(p.type==='square'){
+      ctx.fillStyle=`rgba(0,144,255,${a})`;
+      ctx.fillRect(p.x,p.y,p.size*2,p.size*2);
+    } else {
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,255,200,${a*.7})`;
+      ctx.fill();
+    }
+  });
+
+  // Circuit trace lines
+  if(Math.random()>.97){
+    const x=Math.random()*W, y=Math.random()*H;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(x+(Math.random()-.5)*200,y+(Math.random()-.5)*2);
+    ctx.strokeStyle='rgba(0,255,200,.08)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  }
+
+  requestAnimationFrame(drawFrame);
+}
+
+resize();
+window.addEventListener('resize',resize);
+requestAnimationFrame(drawFrame);
+
+// ═══════════════════════════════════════════════════════
+// WEB AUDIO — Ambient + beeps
+// ═══════════════════════════════════════════════════════
+let audioCtx;
+function initAudio(){
+  if(audioCtx)return;
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+}
+
+function beep(freq=880, dur=.08, vol=.08, type='sine', delay=0){
+  if(!audioCtx)return;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type=type; o.frequency.value=freq;
+  const t=audioCtx.currentTime+delay;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+.01);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.start(t); o.stop(t+dur+.05);
+}
+
+function ambientHum(){
+  if(!audioCtx)return;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type='sine'; o.frequency.value=60;
+  g.gain.value=.02;
+  o.start(); o.stop(audioCtx.currentTime+30);
+  const lfo=audioCtx.createOscillator(), lg=audioCtx.createGain();
+  lfo.connect(lg); lg.connect(g.gain);
+  lfo.frequency.value=.3; lg.gain.value=.01;
+  lfo.start(); lfo.stop(audioCtx.currentTime+30);
+}
+
+function bootBeeps(){
+  [200,300,400,600,800,1000,1200].forEach((f,i)=>beep(f,.06,.06,'square',i*.08));
+}
+
+function logoBeep(){
+  beep(440,.15,.1,'sine');
+  setTimeout(()=>beep(880,.2,.12,'sine'),150);
+  setTimeout(()=>beep(1320,.4,.1,'triangle'),300);
+}
+
+function g1Beep(){
+  [600,800,1000,1200,1600].forEach((f,i)=>beep(f,.1,.06,'sine',i*.05));
+}
+
+// ═══════════════════════════════════════════════════════
+// SCENE CONTROLLER
+// ═══════════════════════════════════════════════════════
+const TOTAL = 15000; // 15 seconds
+let startTime = null;
+const scenes = document.querySelectorAll('.scene');
+const progressBar = document.getElementById('progressBar');
+const timerBadge = document.getElementById('timerBadge');
+
+const TIMELINE = [
+  {at:0,    scene:0, fn:startBoot},
+  {at:2500, scene:1, fn:showLogo},
+  {at:5500, scene:2, fn:showAbout},
+  {at:9000, scene:3, fn:showG1},
+  {at:12500,scene:4, fn:showCTA},
+];
+
+let fired = Array(TIMELINE.length).fill(false);
+let done = false;
+
+function setScene(idx){
+  scenes.forEach((s,i)=>{s.classList.toggle('active',i===idx)});
+}
+
+function startBoot(){
+  const lines = [
+    '> AURA IoT OS v2.6.0 INITIALIZING...',
+    '> Loading neural network modules......... [OK]',
+    '> IoT sensor array calibrating........... [OK]',
+    '> Cloud BB data link established......... [OK]',
+    '> SGB Group infrastructure online........ [OK]',
+    '> Aura G1 firmware v1.4.2 loaded......... [OK]',
+    '> Security protocols activated........... [OK]',
+    '> ─────────────────────────────────────────',
+    '> ALL SYSTEMS OPERATIONAL. LAUNCHING AURA.',
+  ];
+  const el = document.getElementById('bootLines');
+  let i=0;
+  function nextLine(){
+    if(i>=lines.length)return;
+    const d=document.createElement('div');
+    d.style.opacity='0'; d.style.transition='opacity .3s';
+    d.textContent=lines[i]; el.appendChild(d);
+    setTimeout(()=>d.style.opacity='1',20);
+    beep(i===lines.length-1?1200:300+i*60,.04,.04,'square');
+    i++;
+    if(i<lines.length) setTimeout(nextLine, i===lines.length-1?600:220);
+  }
+  nextLine();
+  bootBeeps();
+  ambientHum();
+}
+
+function showLogo(){
+  document.getElementById('ringWrap').classList.add('show');
+  setTimeout(()=>{document.getElementById('brandText').classList.add('show');logoBeep()},400);
+  setTimeout(()=>document.getElementById('tagline').classList.add('show'),900);
+}
+
+function showAbout(){
+  document.getElementById('aboutSec').classList.add('show');
+  // Animate counters
+  const targets=[15,24,100,2036];
+  const labels=['15+','24/7','100%','2036'];
+  const ids=['n1','n2','n3','n4'];
+  targets.forEach((target,i)=>{
+    const el=document.getElementById(ids[i]);
+    let start=0, steps=40;
+    const step=()=>{
+      start++;
+      if(i===1) el.textContent='24/7';
+      else if(i===2) el.textContent=Math.round(target/steps*start)+'%';
+      else el.textContent=Math.round(target/steps*start)+(i===0?'+':'');
+      if(start<steps) setTimeout(step,30+i*10);
+      else el.textContent=labels[i];
+    };
+    setTimeout(step, 300+i*150);
+  });
+  beep(440,.2,.07,'triangle');
+}
+
+function showG1(){
+  document.getElementById('g1Sec').classList.add('show');
+  g1Beep();
+}
+
+function showCTA(){
+  document.getElementById('ctaSec').classList.add('show');
+  beep(880,.3,.12,'sine');
+  setTimeout(()=>beep(1320,.4,.1,'sine'),200);
+  setTimeout(()=>beep(1760,.6,.08,'triangle'),400);
+  // Auto redirect after 2.5s
+  setTimeout(()=>{ if(!done) goToSite(); }, 2500);
+}
+
+function goToSite(){
+  done=true;
+  window.open('https://auraiot.github.io/1/','_self');
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════
+// MAIN TICKER
+// ═══════════════════════════════════════════════════════
+function tick(ts){
+  if(!startTime) startTime=ts;
+  const elapsed=ts-startTime;
+  const pct=Math.min(elapsed/TOTAL*100,100);
+  progressBar.style.width=pct+'%';
+  const rem=Math.max(0,Math.ceil((TOTAL-elapsed)/1000));
+  timerBadge.textContent='00:'+String(rem).padStart(2,'0');
+
+  TIMELINE.forEach((t,i)=>{
+    if(!fired[i] && elapsed>=t.at){
+      fired[i]=true;
+      setScene(t.scene);
+      t.fn();
+    }
+  });
+
+  if(elapsed<TOTAL && !done) requestAnimationFrame(tick);
+}
+
+// ═══════════════════════════════════════════════════════
+// START ON FIRST CLICK (audio policy)
+// ═══════════════════════════════════════════════════════
+let started=false;
+function kickstart(){
+  if(started)return;
+  started=true;
+  initAudio();
+  requestAnimationFrame(tick);
+}
+
+document.addEventListener('click', kickstart, {once:true});
+document.addEventListener('keydown', kickstart, {once:true});
+
+// Auto-start after 300ms even without interaction
+setTimeout(kickstart, 300);
+</script>
+</body>
+</html>
